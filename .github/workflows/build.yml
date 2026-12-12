@@ -33,9 +33,10 @@ jobs:
                   raise SystemExit("Could not locate compileOptions in " + str(gradle))
               text = text.replace("compileOptions {", "compileOptions {\n        " + setting, 1)
           if "desugar_jdk_libs" not in text:
-              if "dependencies {" not in text:
-                  raise SystemExit("Could not locate dependencies in " + str(gradle))
-              text = text.replace("dependencies {", "dependencies {\n    " + dependency, 1)
+              if "dependencies {" in text:
+                  text = text.replace("dependencies {", "dependencies {\\n    " + dependency, 1)
+              else:
+                  text += "\\n\\ndependencies {\\n    " + dependency + "\\n}\\n"
           gradle.write_text(text)
           print("Enabled core library desugaring in", gradle)
           PY
