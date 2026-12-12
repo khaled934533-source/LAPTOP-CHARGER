@@ -51,7 +51,8 @@ jobs:
           if marker not in text:
               text = text.replace("<manifest", "<manifest", 1)
               end = text.find(">")
-              text = text[:end+1] + "\\n" + marker + "\\n    <uses-permission android:name=\\"android.permission.ACCESS_NETWORK_STATE\\"/>" + text[end+1:]
+              network_state = '    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>'
+              text = text[:end+1] + "\n" + marker + "\n" + network_state + "\n" + text[end+1:]
           p.write_text(text)
           print("Added Android LAN permissions")
           PY
