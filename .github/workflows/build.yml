@@ -15,6 +15,31 @@ jobs:
           channel: stable
       - name: Generate platform runners
         run: flutter create --platforms=android,windows --project-name=laptop_charger --org com.laptopcharger .
+      - name: Enable Android core library desugaring
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          candidates = [Path("android/app/build.gradle"), Path("android/app/build.gradle.kts")]
+          gradle = next((p for p in candidates if p.exists()), None)
+          if gradle is None:
+              raise SystemExit("Android app Gradle file was not generated")
+          text = gradle.read_text()
+          is_kts = gradle.suffix == ".kts"
+          setting = "isCoreLibraryDesugaringEnabled = true" if is_kts else "coreLibraryDesugaringEnabled true"
+          dependency = 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")' if is_kts else "coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'"
+          if "isCoreLibraryDesugaringEnabled" not in text and "coreLibraryDesugaringEnabled" not in text:
+              text, count = re.subn(r"(compileOptions\\s*\\{)", r"\\1\\n        " + setting, text, count=1)
+              if count != 1:
+                  raise SystemExit("Could not locate compileOptions in " + str(gradle))
+          if "desugar_jdk_libs" not in text:
+              text, count = re.subn(r"(dependencies\\s*\\{)", r"\\1\\n    " + dependency, text, count=1)
+              if count != 1:
+                  raise SystemExit("Could not locate dependencies in " + str(gradle))
+          gradle.write_text(text)
+          print("Enabled core library desugaring in", gradle)
+          PY
       - run: flutter pub get
       - run: flutter analyze
         continue-on-error: true
@@ -27,6 +52,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Install unzip for Flutter setup
+        shell: pwsh
+        run: choco install unzip -y --no-progress
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
