@@ -20,7 +20,6 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           candidates = [Path("android/app/build.gradle"), Path("android/app/build.gradle.kts")]
           gradle = next((p for p in candidates if p.exists()), None)
           if gradle is None:
@@ -34,8 +33,8 @@ jobs:
               if count != 1:
                   raise SystemExit("Could not locate compileOptions in " + str(gradle))
           if "desugar_jdk_libs" not in text:
-              text, count = re.subn(r"(dependencies\\s*\\{)", r"\\1\\n    " + dependency, text, count=1)
-              if count != 1:
+              text = text.replace("dependencies {", "dependencies {\\n    " + dependency, 1)
+              if dependency not in text:
                   raise SystemExit("Could not locate dependencies in " + str(gradle))
           gradle.write_text(text)
           print("Enabled core library desugaring in", gradle)
