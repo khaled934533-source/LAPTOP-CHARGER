@@ -1,0 +1,40 @@
+name: Build Android and Windows
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate platform runners
+        run: flutter create --platforms=android,windows --project-name=laptop_charger --org com.laptopcharger .
+      - run: flutter pub get
+      - run: flutter analyze
+        continue-on-error: true
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: laptop-charger-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate platform runners
+        run: flutter create --platforms=android,windows --project-name=laptop_charger --org com.laptopcharger .
+      - run: flutter pub get
+      - run: flutter build windows --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: laptop-charger-windows
+          path: build/windows/x64/runner/Release/
