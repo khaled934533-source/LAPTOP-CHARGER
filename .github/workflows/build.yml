@@ -40,6 +40,21 @@ jobs:
           gradle.write_text(text)
           print("Enabled core library desugaring in", gradle)
           PY
+      - name: Add Android local network permissions
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          text = p.read_text()
+          marker = '    <uses-permission android:name="android.permission.INTERNET"/>'
+          if marker not in text:
+              text = text.replace("<manifest", "<manifest", 1)
+              end = text.find(">")
+              text = text[:end+1] + "\\n" + marker + "\\n    <uses-permission android:name=\\"android.permission.ACCESS_NETWORK_STATE\\"/>" + text[end+1:]
+          p.write_text(text)
+          print("Added Android LAN permissions")
+          PY
       - run: flutter pub get
       - run: flutter analyze
         continue-on-error: true
