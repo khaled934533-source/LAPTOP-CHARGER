@@ -1,44 +1,30 @@
 # شحن اللابتوب | Laptop Charger
 
-تطبيق Flutter لمراقبة بطارية جهاز Windows وعرض حالتها وسجلها على Android عبر خادم HTTPS.
+تطبيق Flutter لمراقبة بطارية Windows وعرضها على Android عبر شبكة Wi-Fi المحلية مباشرة.
 
-## الحالة الحالية
-هذه هي النسخة التأسيسية (MVP): واجهة Android/Windows، قراءة البطارية عبر `battery_plus`، سجل محلي، وإرسال/قراءة الحالة من API. يلزم نشر الخادم على HTTPS وربط عنوانه ورمز الجهاز في التطبيق.
+## طريقة الاستخدام
+1. ثبّت التطبيق على اللابتوب Windows وعلى هاتف Android.
+2. وصّل الجهازين بشبكة Wi-Fi نفسها.
+3. افتح التطبيق على Windows أولاً؛ سيقرأ البطارية ويبث القياسات محلياً عبر UDP كل 3 ثوانٍ.
+4. افتح التطبيق على Android لاستقبال النسبة وحالة الشحن وسجل التغيّرات.
 
-**تنبيهات مهمة:** إرسال إشعارات موثوقة عندما يكون تطبيق Android مغلقاً يتطلب إعداد Firebase Cloud Messaging (FCM) وخادم إرسال موثوق. هذه النسخة لا تدّعي أن FCM مهيأ تلقائياً. كذلك يجب أن يبقى برنامج Windows عاملاً ومتصلًا بالإنترنت حتى يرفع القياسات.
+## بدون خادم أو إنترنت
+لا توجد استضافة أو Backend أو API أو حسابات أو رموز اتصال. يستخدم التطبيق UDP broadcast على المنفذ 45876 داخل الشبكة المحلية فقط. لا تُرسل بيانات البطارية إلى الإنترنت.
 
-## المتطلبات
-- Flutter stable (Dart 3)
-- Android SDK
-- Windows 10/11 مع Visual Studio Desktop development with C++
-- Python 3.11+ للخادم
+قد يعرض Windows تنبيه جدار الحماية؛ اسمح للتطبيق بالاتصال على الشبكات الخاصة. بعض أجهزة الراوتر تعزل الأجهزة المتصلة بشبكة Wi-Fi (AP/client isolation)، ويجب تعطيل هذا العزل حتى تتواصل الأجهزة.
 
-## تشغيل Flutter
+## التنبيهات والقيود
+- تنبيه Android عند نزول الشحن إلى 10% أو وصوله إلى 99% أثناء استقبال التطبيق للبيانات.
+- يجب إبقاء تطبيق Windows مفتوحاً ليبث بيانات البطارية.
+- يجب إبقاء تطبيق Android مفتوحاً لاستقبال التحديثات والتنبيهات؛ لا يوجد تشغيل مضمون في الخلفية بعد إغلاق التطبيق.
+- يعمل الاتصال فقط عندما يكون الجهازان على الشبكة المحلية نفسها؛ لا يعمل من خارج المنزل أو عبر بيانات الجوال.
+- سجل الشحن محفوظ محلياً على كل جهاز.
+
+## البناء
 ```bash
 flutter pub get
 flutter run -d windows
-# أو
 flutter run -d android
 ```
 
-من الإعدادات داخل التطبيق أدخل عنوان API المنشور (مثال: `https://your-domain.example`) ورمز الجهاز نفسه على الجهازين.
-
-## تشغيل الخادم محلياً
-```bash
-cd server
-python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
-set LAPTOP_API_TOKEN=change-this-to-a-long-random-secret
-uvicorn app:app --host 0.0.0.0 --port 8000
-```
-استخدم متغير البيئة `LAPTOP_API_TOKEN` نفسه في التطبيق. لا تفتح منفذ الخادم مباشرة للإنترنت؛ انشره خلف HTTPS.
-
-## GitHub Actions
-Workflow Android APK وWindows build يعمل عند push أو يدوياً. نواتج البناء تظهر في Actions artifacts.
-
-## مخطط الإصدارات التالية
-1. FCM مع Firebase project وservice-account secret (لا تضع مفاتيح Firebase الخاصة في Git).
-2. تشغيل مراقبة Windows عند تسجيل الدخول وتقليلها إلى system tray.
-3. مصادقة/إدارة أجهزة متعددة وتحسين مزامنة السجل.
+يتولى GitHub Actions بناء APK للأندرويد ونسخة Windows.
