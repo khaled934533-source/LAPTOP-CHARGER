@@ -84,10 +84,6 @@ class _DashboardPageState extends State<DashboardPage> {
     try {
       final pct = await battery.batteryLevel;
       final st = await battery.batteryState;
-      int? remaining;
-      try {
-        remaining = await battery.isInBatterySaveMode ? null : null;
-      } catch (_) {}
       if (!mounted) return;
       final old = previousLevel;
       setState(() {
@@ -95,7 +91,6 @@ class _DashboardPageState extends State<DashboardPage> {
         state = st;
         error = null;
         lastUpdated = DateTime.now();
-        minutesRemaining = remaining;
       });
       if (old != null && old > 10 && pct <= 10) {
         await _notify('البطارية منخفضة', 'شحن اللابتوب وصل إلى $pct٪.');
